@@ -31,11 +31,11 @@ python app.py
 
 Open the local address printed by Flask in your browser.
 
-## Prediction service and training data
+## Prediction model and training data
 
-The current UI extracts features locally and sends them to an Azure hosted scoring service configured in `Phishing website detection using UI/app.py`. Submitted URL features are sent to that external service. Configure the app to use a scoring endpoint you control before relying on it.
+The UI extracts URL features and predicts locally with `Phishing website detection using UI/stack_fish.pkl`, the trained classifier supplied in the archive. Keep this model file beside `app.py` when deploying; the app no longer depends on an external Azure scoring endpoint.
 
-The notebook expects `legitimate-urls.csv` and `phishing-urls.csv` in its working directory. Those data files were not included in the supplied archive. Trained model binaries were also left out because they are generated artifacts; the current UI calls the external scoring service rather than loading those files locally.
+The notebook expects `legitimate-urls.csv` and `phishing-urls.csv` in its working directory. Those training data files were not included in the supplied archive.
 
 ## Attribution
 
