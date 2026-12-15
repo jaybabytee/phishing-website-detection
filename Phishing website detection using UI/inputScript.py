@@ -387,10 +387,16 @@ def DNSRecord(url):
 #website rank < 100.000 returns 1, website rank > 100.000 returns 0, otherwise returns -1
 def web_traffic(url):
     try:
-        rank = BeautifulSoup(urllib.request.urlopen("http://data.alexa.com/data?cli=10&dat=s&url=" + url).read(), "html.parser").find("REACH")['RANK']
-    except TypeError:
+        with urllib.request.urlopen(
+            "http://data.alexa.com/data?cli=10&dat=s&url=" + url,
+            timeout=5,
+        ) as response:
+            reach = BeautifulSoup(response.read(), "html.parser").find("REACH")
+        if reach is None or not reach.get("RANK"):
+            return -1
+        rank = int(reach["RANK"])
+    except Exception:
         return -1
-    rank= int(rank)
     if (rank<100000):
         return 1
     else:
