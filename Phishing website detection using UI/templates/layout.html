@@ -1,18 +1,158 @@
-<!DOCTYPE html>
-<html>
+<!doctype html>
+<html lang="en">
 <head>
-<meta charset="ISO-8859-1">
-<title>{% block title %}{% endblock title %}</title>
-<link rel="stylesheet"
-	href="https://stackpath.bootstrapcdn.com/bootstrap/4.1.2/css/bootstrap.min.css" />
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="theme-color" content="#080e1b">
+	<title>{% block title %}PhishGuard AI{% endblock title %}</title>
+	<style>
+		:root {
+			color-scheme: dark;
+			--bg: #080e1b;
+			--panel: #101a2d;
+			--panel-raised: #14213a;
+			--line: #253653;
+			--text: #eaf1ff;
+			--muted: #91a2bf;
+			--cyan: #42d9d0;
+			--blue: #6c8cff;
+			--red: #ff647c;
+			--green: #48d6a0;
+			--amber: #ffca69;
+		}
 
+		* { box-sizing: border-box; }
+		html { scroll-behavior: smooth; }
+		body {
+			min-height: 100vh;
+			margin: 0;
+			background: radial-gradient(circle at 80% 0%, #17294b 0, transparent 32%), var(--bg);
+			color: var(--text);
+			font: 15px/1.55 Inter, "Segoe UI", Arial, sans-serif;
+		}
+		a { color: inherit; }
+		button, input { font: inherit; }
+		button:focus-visible, input:focus-visible, a:focus-visible {
+			outline: 3px solid #42d9d088;
+			outline-offset: 3px;
+		}
+
+		.site-header {
+			position: sticky;
+			top: 0;
+			z-index: 5;
+			border-bottom: 1px solid var(--line);
+			background: #080e1beF;
+			backdrop-filter: blur(12px);
+		}
+		.header-inner, .page-shell, .site-footer-inner {
+			width: min(1160px, calc(100% - 48px));
+			margin: 0 auto;
+		}
+		.header-inner { min-height: 76px; display: flex; align-items: center; }
+		.brand { display: flex; align-items: center; gap: 11px; text-decoration: none; font-size: 18px; font-weight: 850; letter-spacing: .04em; }
+		.brand-mark {
+			width: 38px;
+			height: 38px;
+			display: grid;
+			place-items: center;
+			border-radius: 12px;
+			background: linear-gradient(135deg, var(--cyan), #6ca8ff);
+			color: #071321;
+		}
+		.brand-mark svg { width: 23px; height: 23px; }
+		.brand-accent { color: var(--cyan); }
+		.site-nav { display: flex; align-items: center; gap: 25px; margin-left: auto; color: var(--muted); font-size: 13px; }
+		.site-nav a { text-decoration: none; transition: color .15s ease; }
+		.site-nav a:hover { color: var(--cyan); }
+		.model-status { margin-left: 28px; padding: 7px 11px; border: 1px solid #286b5c; border-radius: 20px; color: var(--green); font-size: 11px; letter-spacing: .04em; white-space: nowrap; }
+		.page-shell { flex: 1; padding: 48px 0 70px; }
+		.site-footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; text-align: center; }
+		.site-footer-inner { padding: 22px 0; }
+
+		.eyebrow { color: var(--cyan); font-size: 11px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; }
+		.hero { margin-bottom: 28px; }
+		.hero h1 { margin: 12px 0 15px; font-size: clamp(34px, 5vw, 54px); line-height: 1.07; letter-spacing: -.045em; }
+		.hero h1 span { color: var(--cyan); }
+		.intro { max-width: 690px; margin: 0; color: var(--muted); font-size: 16px; }
+		.scanbox { padding: 25px; border: 1px solid #314564; border-radius: 20px; background: linear-gradient(145deg, var(--panel-raised), var(--panel)); box-shadow: 0 20px 70px #0005; }
+		.scanbox label { display: block; margin-bottom: 10px; color: #c6d4eb; font-size: 12px; font-weight: 750; letter-spacing: .04em; }
+		.inputrow { display: flex; gap: 10px; }
+		.inputrow input { flex: 1; min-width: 0; padding: 16px 17px; border: 1px solid #334865; border-radius: 11px; outline: none; background: #091426; color: white; font-size: 15px; }
+		.inputrow input:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px #42d9d022; }
+		.primary-button { padding: 0 22px; border: 0; border-radius: 11px; background: linear-gradient(120deg, var(--cyan), #6ca8ff); color: #071321; font-size: 14px; font-weight: 850; cursor: pointer; transition: filter .15s ease, transform .15s ease; }
+		.primary-button:hover { filter: brightness(1.08); transform: translateY(-1px); }
+		.hint { margin-top: 11px; color: var(--muted); font-size: 12px; }
+		.samples { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-top: 15px; }
+		.samples-label { color: var(--muted); font-size: 12px; }
+		.sample-button { padding: 6px 10px; border: 1px solid var(--line); border-radius: 20px; background: #0c1729; color: #b9c9e4; font-size: 11px; cursor: pointer; }
+		.sample-button:hover { border-color: var(--cyan); color: var(--cyan); }
+		.notice { margin-top: 18px; padding: 11px 13px; border-left: 3px solid var(--amber); border-radius: 7px; background: #18253a; color: #b5c4da; font-size: 11px; }
+
+		.result-card, .info-card, .metric, .pipeline-card { border: 1px solid var(--line); border-radius: 16px; background: var(--panel); }
+		.result-card { margin-top: 20px; padding: 22px; scroll-margin-top: 100px; }
+		.result-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+		.result-card h2 { max-width: 760px; margin: 7px 0 12px; font-size: 17px; overflow-wrap: anywhere; }
+		.badge { display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 20px; font-size: 11px; font-weight: 850; letter-spacing: .04em; white-space: nowrap; }
+		.badge.safe { background: #123c35; color: #6ce5b7; }
+		.badge.danger { background: #4a1e31; color: #ff8ba0; }
+		.badge.warning { background: #48391e; color: #ffd27e; }
+		.result-message { max-width: 760px; margin: 12px 0 0; color: var(--muted); font-size: 13px; }
+		.scanned-url { display: grid; gap: 5px; margin-top: 20px; padding: 13px; border: 1px solid var(--line); border-radius: 10px; background: #0b1628; }
+		.scanned-url span { color: var(--muted); font-size: 10px; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
+		.scanned-url code { color: #dce8fa; font: 13px/1.5 ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
+
+		.metricrow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 22px; }
+		.metric { padding: 16px; background: #0c1729; }
+		.metric strong { display: block; font-size: 22px; }
+		.metric small { color: var(--muted); font-size: 11px; }
+		.section-title { margin: 42px 0 15px; font-size: 21px; letter-spacing: -.02em; }
+		.pipeline { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+		.pipeline-card { padding: 18px; }
+		.step { color: var(--cyan); font-size: 11px; font-weight: 850; letter-spacing: .08em; }
+		.pipeline-card h3 { margin: 8px 0 6px; font-size: 14px; }
+		.pipeline-card p, .about-copy { margin: 0; color: var(--muted); font-size: 12px; }
+		.about-grid { display: grid; grid-template-columns: 1.2fr .8fr; gap: 18px; }
+		.info-card { padding: 22px; }
+		.info-card h2 { margin: 0 0 12px; font-size: 16px; }
+		.info-card h3 { margin: 18px 0 6px; font-size: 13px; }
+		.info-card p, .info-card li { color: var(--muted); font-size: 13px; }
+		.info-card ul { padding-left: 19px; }
+
+		@media (max-width: 760px) {
+			.header-inner, .page-shell, .site-footer-inner { width: min(100% - 32px, 1160px); }
+			.header-inner { min-height: 68px; }
+			.site-nav { gap: 14px; }
+			.model-status { display: none; }
+			.page-shell { padding: 36px 0 52px; }
+			.inputrow { flex-direction: column; }
+			.primary-button { min-height: 49px; }
+			.scanbox { padding: 18px; }
+			.metricrow { grid-template-columns: 1fr 1fr; }
+			.pipeline, .about-grid { grid-template-columns: 1fr; }
+		}
+		@media (max-width: 480px) {
+			.header-inner, .page-shell, .site-footer-inner { width: min(100% - 24px, 1160px); }
+			.brand { gap: 8px; font-size: 15px; }
+			.brand-mark { width: 34px; height: 34px; }
+			.site-nav { gap: 10px; font-size: 11px; }
+			.result-top { flex-direction: column; }
+			.metricrow { grid-template-columns: 1fr; }
+		}
+	</style>
 </head>
 <body>
-	<div class="container">
-		{% include 'includes/_navbar.html'%}
-		{% block body %}{% endblock body%}
-		<script
-			src="https://stackpath.bootstrapcdn.com/bootstrap/4.1.2/js/bootstrap.min.js"></script>
+	<header class="site-header">
+		<div class="header-inner">
+			{% include 'includes/_navbar.html' %}
+		</div>
+	</header>
+	<div class="page-shell">
+		{% block body %}{% endblock body %}
 	</div>
+	<footer class="site-footer">
+		<div class="site-footer-inner">PHISHGUARD AI · Academic cybersecurity project · A classifier result is a signal, not a guarantee of website safety.</div>
+	</footer>
 </body>
 </html>
+
