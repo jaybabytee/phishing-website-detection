@@ -1,20 +1,33 @@
-{% extends 'layout.html'%}
+{% extends 'layout.html' %}
 
-{% block title %}
-	Phishing Website Detection
-{% endblock title %}
+{% block title %}About | PhishGuard AI{% endblock title %}
 
 {% block body %}
-		<div class="jumbotron text-center">
-	<center>
-		<h3>Phishing Website Detection using Lexical features of URL</h3>
-		<p class=lead>
-			Phishing is a sort of cyber attack that attempts to take advantage of a system fault or human ignorance. So, even if a system is theoretically secure enough to prevent password theft, an innocent and unsuspecting user's password may be stolen, such as when an attacker sends a
-			phished(false) reset password request by mail. An automatic layer of security on the user's end must be	established to discover a solution to this challenge.
-			
-			
-		</p>
-	</center>
+<main>
+	<section class="hero" aria-labelledby="about-title">
+		<div class="eyebrow">Project overview</div>
+		<h1 id="about-title">A clearer view of<br><span>suspicious links.</span></h1>
+		<p class="intro">PhishGuard AI is an academic phishing detection project that examines URL and page features, then classifies an address with its included trained model.</p>
+	</section>
+
+	<div class="about-grid">
+		<section class="info-card">
+			<h2>What the app checks</h2>
+			<p class="about-copy">A submitted address is normalized when it has no scheme, then the app extracts a set of URL and page indicators for the model. The included classifier returns one of two outcomes: phishing or legitimate.</p>
+			<h3>Use the result carefully</h3>
+			<p class="about-copy">This is a project demonstration, not a browser security product. A legitimate result is not proof that a site is safe, and a phishing result should be treated as a reason to avoid the link.</p>
+		</section>
+		<section class="info-card">
+			<h2>Detection pipeline</h2>
+			<ul>
+				<li>Collect a URL from the scanner.</li>
+				<li>Extract the model's URL features.</li>
+				<li>Run the included classifier locally.</li>
+				<li>Show the classification in the report.</li>
+			</ul>
+			<a class="sample-button" href="{{ url_for('index') }}#scanner" style="display:inline-block;text-decoration:none">Open URL scanner</a>
+		</section>
 	</div>
+</main>
 {% endblock body %}
-		
+
