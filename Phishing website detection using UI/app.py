@@ -1,13 +1,19 @@
-from xml.sax.xmlreader import InputSource
- 
-from flask import Flask,render_template,request
- 
-import inputScript
+import os
 import pickle
-import requests
-import json
+from functools import lru_cache
+
+from flask import Flask, render_template, request
+
+import inputScript
 
 app = Flask(__name__)
+
+
+@lru_cache(maxsize=1)
+def load_model():
+    model_path = os.path.join(os.path.dirname(__file__), "stack_fish.pkl")
+    with open(model_path, "rb") as model_file:
+        return pickle.load(model_file)
 
 @app.route('/')
 def index():
@@ -23,19 +29,14 @@ def getURL():
         url = request.form['url']
         print(url)
         URLfeatures = inputScript.main(url)
-          
-        api ='http://1079582b-459b-41f0-9e68-c2d6b3f2cf55.eastus2.azurecontainer.io/score'
-
-        data = {
-            "data": URLfeatures,
-            "method": "predict" 
-            }
-
-        headers = {'Content-Type': 'application/json'}
-
-        r = requests.post(api, str.encode(json. dumps (data)), headers = headers) 
-        s = r.json()
-        predicted_value = s['predict']
+        try:
+            predicted_value = int(load_model().predict([URLfeatures])[0])
+        except Exception:
+            app.logger.exception("Local phishing model prediction failed")
+            return render_template(
+                "home.html",
+                error="Prediction is temporarily unavailable. Please try again later.",
+            )
 
         print(predicted_value)
         if predicted_value == 1:
@@ -52,3 +53,4 @@ def getURL():
 
 if __name__ == "__main__":
     app.run(debug=True)
+
