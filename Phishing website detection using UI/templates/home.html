@@ -14,7 +14,7 @@
 		<form method="POST" action="{{ url_for('getURL') }}">
 			<label id="scanner-title" for="urlInput">ENTER A WEBSITE ADDRESS TO CHECK</label>
 			<div class="inputrow">
-				<input id="urlInput" name="url" type="text" placeholder="www.example.com or https://example.com/login" autocomplete="url" autocapitalize="off" spellcheck="false" value="{{ request.form.get('url', '') }}" required>
+				<input id="urlInput" name="url" type="text" placeholder="www.example.com" autocomplete="url" autocapitalize="off" spellcheck="false" value="{{ request.form.get('url', '') }}" required>
 				<button class="primary-button" type="submit"><span aria-hidden="true">⌕</span>&nbsp; Scan URL</button>
 			</div>
 			<div class="hint">Enter a domain with or without https://. Scanning can take a few seconds while URL features are collected.</div>
