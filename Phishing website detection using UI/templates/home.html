@@ -1,35 +1,99 @@
-{% extends 'layout.html'%} {% block title %} Phishing Website Detection
-{% endblock title %} {% block body %}
-<div class="jumbotron text-center">
-	<center>
-		<h3 style="font-family: impact;">Phishing Website Detection using Lexical features of URL
-		</h3>
+{% extends 'layout.html' %}
 
-		<form method="POST" action="{{url_for('getURL')}}">
-			<div class=form-group>
-				<table cellpadding=10 cellspacing=25>
-					<tr>
-						<td><input type=text name="url" placeholder="Enter a url"
-							value="{{request.form.url}}" required size=90 /></td>
-						<td align="center"><input class=btn btn-primary type=submit
-							value="CheckURL" /></td>
+{% block title %}PhishGuard AI | URL Threat Check{% endblock title %}
 
-					</tr>
-					<tr>
-						<td align="center">{% if error %} {% if error == 'Legitimate'
-							%}
-							<p style="color: green;">
-								<strong>{{error}}</strong>
-							</p> {% else %}
-							<p style="color: red;">
-								<strong>{{error}}</strong>
-							</p> {% endif %} {% endif %}
-						</td>
-					</tr>
-				</table>
+{% block body %}
+<main>
+	<section class="hero" aria-labelledby="page-title">
+		<div class="eyebrow">Machine learning · URL threat analysis</div>
+		<h1 id="page-title">Don't take the bait.<br><span>Detect the threat.</span></h1>
+		<p class="intro">Check a suspicious web address with the project's trained phishing classifier. Review the result before deciding whether to trust a link.</p>
+	</section>
+
+	<section class="scanbox" id="scanner" aria-labelledby="scanner-title">
+		<form method="POST" action="{{ url_for('getURL') }}">
+			<label id="scanner-title" for="urlInput">ENTER A WEBSITE ADDRESS TO CHECK</label>
+			<div class="inputrow">
+				<input id="urlInput" name="url" type="text" placeholder="www.example.com or https://example.com/login" autocomplete="url" autocapitalize="off" spellcheck="false" value="{{ request.form.get('url', '') }}" required>
+				<button class="primary-button" type="submit"><span aria-hidden="true">⌕</span>&nbsp; Scan URL</button>
+			</div>
+			<div class="hint">Enter a domain with or without https://. Scanning can take a few seconds while URL features are collected.</div>
+			<div class="samples" aria-label="Example URLs">
+				<span class="samples-label">Fill an example:</span>
+				<button class="sample-button" type="button" data-sample="www.google.com">www.google.com</button>
+				<button class="sample-button" type="button" data-sample="https://www.wikipedia.org">wikipedia.org</button>
 			</div>
 		</form>
-	</center>
-</div>
+		<div class="notice">Use this academic project as a screening aid. It can make mistakes; a “Legitimate” result does not guarantee that a site is safe.</div>
+	</section>
+
+	{% if error %}
+	<section class="result-card" id="result" role="status" aria-live="polite" aria-labelledby="result-title">
+		<div class="result-top">
+			<div>
+				<div class="eyebrow">Classifier report</div>
+				<h2 id="result-title">
+					{% if error == 'Legitimate' %}Address classified as legitimate
+					{% elif error == 'Phishing' %}Phishing indicators detected
+					{% else %}Scan could not be completed{% endif %}
+				</h2>
+			</div>
+			{% if error == 'Legitimate' %}
+				<span class="badge safe"><span aria-hidden="true">●</span> LIKELY LEGITIMATE</span>
+			{% elif error == 'Phishing' %}
+				<span class="badge danger"><span aria-hidden="true">●</span> POTENTIAL PHISHING</span>
+			{% else %}
+				<span class="badge warning"><span aria-hidden="true">●</span> INCOMPLETE</span>
+			{% endif %}
+		</div>
+		{% if error == 'Legitimate' %}
+			<p class="result-message">The trained model classified this address as legitimate from the features it could collect. Continue to check the domain carefully before sharing information.</p>
+		{% elif error == 'Phishing' %}
+			<p class="result-message">The trained model classified this address as phishing. Avoid opening it or entering passwords, payment details, or other personal information.</p>
+		{% else %}
+			<p class="result-message">{{ error }}</p>
+		{% endif %}
+		<div class="scanned-url"><span>Address checked</span><code>{{ request.form.get('url', '') }}</code></div>
+	</section>
+	{% endif %}
+
+	<section class="metricrow" aria-label="Project facts">
+		<div class="metric"><strong>30</strong><small>URL features used by the classifier</small></div>
+		<div class="metric"><strong>2</strong><small>Classifier outcomes · legitimate or phishing</small></div>
+		<div class="metric"><strong>Local</strong><small>Prediction with the included trained model</small></div>
+	</section>
+
+	<section id="how" aria-labelledby="pipeline-title">
+		<h2 class="section-title" id="pipeline-title">How the check works</h2>
+		<div class="pipeline">
+			<article class="pipeline-card">
+				<span class="step">01 / ADDRESS</span>
+				<h3>Enter the URL</h3>
+				<p>Paste a web address or type a domain such as www.example.com.</p>
+			</article>
+			<article class="pipeline-card">
+				<span class="step">02 / FEATURES</span>
+				<h3>Inspect URL signals</h3>
+				<p>The app extracts URL and page indicators used by the project's classifier.</p>
+			</article>
+			<article class="pipeline-card">
+				<span class="step">03 / RESULT</span>
+				<h3>Review the classification</h3>
+				<p>The trained model returns a phishing or legitimate classification for the collected features.</p>
+			</article>
+		</div>
+	</section>
+</main>
+<script>
+	document.querySelectorAll('[data-sample]').forEach(function (button) {
+		button.addEventListener('click', function () {
+			var input = document.getElementById('urlInput');
+			input.value = button.dataset.sample;
+			input.focus();
+		});
+	});
+	var result = document.getElementById('result');
+	if (result) result.scrollIntoView({ block: 'nearest' });
+</script>
 {% endblock body %}
 
