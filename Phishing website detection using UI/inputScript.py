@@ -407,7 +407,7 @@ def Google_Index(url):
         subDomain, domain, suffix = extract(url)
         a=domain + '.' + suffix
         query = url
-        for j in search(query, tld="co.in", num=5, stop=5, pause=2):
+        for j in search(query, num_results=5, region="in", sleep_interval=2):
             subDomain, domain, suffix = extract(j)
             b=domain + '.' + suffix
         if(a==b):
