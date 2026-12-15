@@ -151,8 +151,8 @@ def port(url):
 
 # HTTPS token in part of domain of URL returns -1, otherwise returns 1
 def HTTPS_token(url):
-    match=re.search('https://|http://',url)
-    if (match.start(0)==0):
+    match=re.search(r'^https?://',url,re.IGNORECASE)
+    if match:
         url=url[match.end(0):]
     match=re.search('http|https',url)
     if match:
@@ -461,7 +461,11 @@ def Statistical_report (url):
     
 #returning scrapped data to calling function in app.py
 def main(url):
-
+    url = (url or "").strip()
+    if not url:
+        raise ValueError("Please enter a URL.")
+    if not re.match(r'^https?://', url, re.IGNORECASE):
+        url = "https://" + url
 
     
     check = [having_IPhaving_IP_Address (url),URLURL_Length(url),Shortining_Service(url),having_At_Symbol(url),
